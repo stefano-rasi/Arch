@@ -19,6 +19,8 @@ class RomanArch:
 
     SUPPORT_WALL = 4
     SUPPORT_CLEARANCE = 0.3
+    SUPPORT_SPOKE_COUNT = 5
+    SUPPORT_SPOKE_WIDTH = 3
 
     def __init__(self):
         assert self.STONE_COUNT % 2 == 1, 'STONE_COUNT must be odd to have a keystone'
@@ -33,6 +35,8 @@ class RomanArch:
 
         self.support_radius = self.arch_inner_radius - self.SUPPORT_CLEARANCE
         self.support_inner_radius = self.support_radius - self.SUPPORT_WALL
+        self.support_spoke_length = self.support_inner_radius + self.SUPPORT_WALL/2
+        self.support_spoke_angle = 180/(self.SUPPORT_SPOKE_COUNT + 1)
 
     def polar(self, radius, angle):
         return (radius*math.cos(angle), radius*math.sin(angle))
@@ -104,7 +108,28 @@ class RomanArch:
             .translate((0, 0, self.SUPPORT_WALL))
         )
 
-        return outer.cut(inner)
+        beam = (
+            cq.Workplane('XY')
+            .box(self.DEPTH, self.support_inner_radius*2 + self.SUPPORT_WALL, self.SUPPORT_WALL)
+            .translate((0, 0, self.PILLAR_HEIGHT))
+        )
+
+        support = outer.cut(inner).union(beam)
+
+        for index in range(1, self.SUPPORT_SPOKE_COUNT + 1):
+            support = support.union(self.spoke(index*self.support_spoke_angle))
+
+        return support
+
+    def spoke(self, angle):
+        return (
+            cq.Workplane('YZ')
+            .center(self.support_spoke_length/2, 0)
+            .rect(self.support_spoke_length, self.SUPPORT_SPOKE_WIDTH)
+            .extrude(self.DEPTH/2, both=True)
+            .rotate((0, 0, 0), (1, 0, 0), angle)
+            .translate((0, 0, self.PILLAR_HEIGHT))
+        )
 
 WOOD = 'hsl(30, 25%, 50%)'
 STONE = 'hsl(0, 0%, 75%)'
