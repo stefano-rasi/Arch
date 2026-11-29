@@ -131,7 +131,7 @@ class RomanArch:
             .translate((0, 0, self.PILLAR_HEIGHT))
         )
 
-WOOD = 'hsl(30, 25%, 50%)'
+WOOD = 'hsl(30, 25%, 40%)'
 STONE = 'hsl(0, 0%, 75%)'
 
 roman_arch = RomanArch()
